@@ -1,0 +1,10 @@
+name: plan-labeler
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.12
+  - nodejs>=20
+  - pip
+  - pip:
+    - -e .

@@ -1,0 +1,24 @@
+{
+  "prompt_counts": {
+    "foreground": 3,
+    "background": 2
+  },
+  "expected": {
+    "extraction_method": "sam-fallback",
+    "recommended_candidate": "contour",
+    "recommended_action": "add-closure",
+    "objective_loss": 0.08,
+    "minimum_objective_loss": 0.04,
+    "contour_ring": [
+      [-100, -40],
+      [100, -40],
+      [100, -10],
+      [40, -10],
+      [40, 40],
+      [-40, 40],
+      [-40, -10],
+      [-100, -10],
+      [-100, -40]
+    ]
+  }
+}

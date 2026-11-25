@@ -1,0 +1,100 @@
+# Global configuration with settings and hyperparameters for prediction only.
+
+General:
+  bbox_color: "#17365C"               # (str) Color hex code for bounding box visualization
+  mask_color: "#5C1D17"               # (str) Color hex code for mask visualization
+  polygon_color: "#17365C"            # (str) Color hex code for initial polygon visualization
+  final_polygon_color: "#D2DBA4"      # (str) Color hex code for final polygon visualization
+
+CrossSectionDetector:
+  model: "weights/yolov8m_multi.pt"   # (str) Path to the YOLO model weights file
+  device: "cpu"                       # (str) Computing device ('cuda:X', 'cpu', or 'mps' on Apple Silicon)
+  iou: 0.7                            # (float) Intersection over Union threshold for NMS
+  conf: 0.25                          # (float) Object confidence threshold for detection
+  fallback_conf: 0.05                 # (float) Second pass when the primary threshold finds nothing
+  imgsz: 1024                         # (int) Input image size (pixels)
+
+MaskGenerator:
+  sam_chkpt: "weights/sam2.1_hiera_tiny.pt"  # (str) Path to the SAM 2.1 Tiny checkpoint file
+  sam_config: "configs/sam2.1/sam2.1_hiera_t.yaml"  # (str) SAM 2 model configuration
+  device: "cpu"                       # (str) Computing device ('cuda:X', 'cpu', or 'mps' on Apple Silicon)
+  multimask: true                     # (bool) Evaluate mask alternatives and reject page-sized masks
+
+LineExtractor:
+  enabled: true
+  sam_fallback: true
+  close_kernel_size: 3
+  component_join_kernel_size: 11
+  min_area_fraction: 0.0005
+  min_ink_proxy_area_fraction: 0.002
+  adaptive_block_size: 31
+
+DetectionRecommendation:
+  template_loss_threshold: 0.04     # Surface a safe drawing contour when no template fits well
+
+PolygonSimplifier:
+  factor_arclength: 0.01              # (float) Simplification factor based on polygon arclength
+
+ContourSimplifier:
+  factor_bbox_min_dim: 0.003          # (float) Initial RDP tolerance relative to the smaller bbox dimension
+  min_epsilon_px: 0.5                 # (float) Lower scan-noise tolerance in pixels
+  max_factor_bbox_min_dim: 0.025      # (float) Upper RDP tolerance relative to the smaller bbox dimension
+  max_epsilon_px: 2.0                 # (float) Absolute upper tolerance for narrow profiles
+  dedupe_px: 0.25                     # (float) Consecutive-point cleanup threshold
+  collinear_px: 0.5                   # (float) Line-noise cleanup threshold
+  max_long_edge_hook_span_px: 24.0    # (float) Remove short endpoint hooks attached to a long scan edge before RDP
+  max_long_edge_hook_depth_px: 12.0   # (float) Keep substantial taper transitions instead of treating them as hooks
+  max_shallow_feature_span_px: 24.0   # (float) Remove narrow annotation-caused boundary detours
+  max_shallow_feature_depth_px: 12.0  # (float) Preserve substantial structural steps and tapers
+  max_corner_chamfer_px: 24.0         # (float) Replace scan-induced tiny diagonal corner bridges
+  min_corner_edge_px: 30.0            # (float) Only resolve chamfers between structural edges
+  target_export_vertices: 16          # (int) Preferred editable complexity; preserve more only when required
+  max_export_vertices: 64             # (int) Editor-usable contour complexity ceiling
+  min_area_ratio: 0.985               # (float) Preserve drawing area while raising RDP tolerance
+  epsilon_growth: 1.35                # (float) Increase only when the ceiling is exceeded
+  collapse_guard_raw_min: 500         # (int) Apply anti-collapse protection to dense scans
+  collapse_guard_max_verts: 6         # (int) Too few vertices for a dense engineering contour
+  collapse_shrink: 0.5                # (float) Tighten an over-aggressive RDP tolerance
+  max_iterations: 24                  # (int) Bound simplification retries
+
+ContourCenterlineOffset:
+  enabled: true
+  boundary_band_px: 14                # (int) Global fallback: search ink widths close to the profile boundary
+  min_stroke_radius_px: 1.25          # (float) Ignore one-pixel scan noise
+  max_stroke_radius_px: 12.0          # (float) Global fallback: reject heavy dimension intersections
+  edge_samples: 9                     # (int) Samples used to center one simplified edge on its local ink stroke
+  min_edge_support: 3                 # (int) Require corroboration before moving an edge
+  max_search_px: 24.0                 # (float) Maximum outward distance for a local stroke centerline
+  max_inner_gap_px: 2.0               # (float) Reject remote annotation ink instead of extending an edge to it
+
+ContourOrthogonalizer:
+  enabled: true
+  angle_tolerance_degrees: 3.0         # (float) Constrain scan drift, not genuine shallow engineering slopes
+  short_edge_max_px: 24.0              # (float) Treat short scan fragments as part of an adjacent engineering edge
+  short_edge_angle_tolerance_degrees: 25.0  # (float) Looser axis tolerance for those short fragments
+  short_hook_deviation_px: 6.0         # (float) Remove tiny endpoint hooks introduced by scan noise
+
+TemplateOutlineFitter:
+  min_stroke_radius_px: 1.25          # (float) Ignore one-pixel ink noise while finding centerlines
+  max_vertex_displacement_px: 24.0    # (float) Keep local edits anchored to the fitted template
+  min_area_similarity: 0.90           # (float) Reject topology changes that materially alter the template area
+  edge_support_samples: 16            # (int) Centerline samples used to fit each template edge
+  min_edge_support: 5                 # (int) Reject edges without continuous local drawing support
+  max_edge_fit_residual_px: 3.0       # (float) Reject mixed or bent support when fitting one edge
+  allow_residual_splits: false        # (bool) Traced turns are authoritative; do not add annotation-driven points
+  split_threshold_px: 3.0             # (float) Add a vertex only for a persistent edge-to-ink mismatch
+  edge_samples: 12                    # (int) Samples used to assess one template edge
+  max_vertices: 32                    # (int) Sparse editable-outline complexity ceiling
+
+ParameterOptimizer:
+  weight_overlap: 1.0                 # (float) Weight factor for polygon overlap metric
+  weight_distance: 1.0                # (float) Weight factor for polygon distance metric
+  weight_aspect_ratio: 1.0            # (float) Weight factor for polygon aspect ratio metric
+  boundary_samples: 128               # (int) Evenly spaced template-boundary samples per loss evaluation
+  ink_loss_weight: 1.0                # (float) Weight of the boundary-to-ink Chamfer objective
+  symmetric_loss_weight: 1.0          # (float) Weight of observed-contour-to-template fit
+  truncation_distance: 30.0           # (float) Robust contour-distance cap in pixels
+  ciou_regularization_weight: 0.05    # (float) Weak reference-polygon regularization during ink fitting
+  maxiter: 150                        # (int) Maximum bounded local optimization iterations
+  global_maxiter: 30                  # (int) Coarse global search iterations before local refinement
+  initial_temp: 5230                  # (float) Initial temperature for global search; higher values facilitate wider search (default: 5230)

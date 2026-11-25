@@ -1,0 +1,5 @@
+/weights/*
+!/weights/.gitkeep
+!/weights/yolov8m_multi.pt
+.venv
+__pycache__/

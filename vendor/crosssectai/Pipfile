@@ -1,0 +1,17 @@
+[[source]]
+url = "https://pypi.org/simple"
+verify_ssl = true
+name = "pypi"
+
+[packages]
+ultralytics = "*"
+segment-anything = {git = "git+https://github.com/facebookresearch/segment-anything.git"}
+shapely = "*"
+pycocotools = "*"
+scipy = "*"
+tqdm = "*"
+
+[dev-packages]
+
+[requires]
+python_version = "3.11"

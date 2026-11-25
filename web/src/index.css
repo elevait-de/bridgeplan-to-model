@@ -1,0 +1,130 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --color-primary-50: #edf7fa;
+    --color-primary-100: #d5edf3;
+    --color-primary-200: #add8e3;
+    --color-primary-300: #7bbdcc;
+    --color-primary-400: #4a9aae;
+    --color-primary-500: #28798f;
+    --color-primary-600: #1d6278;
+    --color-primary-700: #174e62;
+    --color-primary-800: #123e50;
+    --color-primary-900: #102f3e;
+    --color-surface: #fffefa;
+    --color-surface-muted: #f7f3ea;
+    --color-surface-subtle: #ece6dc;
+    --color-border: #d9d2c7;
+    --color-text: #1d2b36;
+    --color-text-muted: #68717a;
+    --color-ink: #172a3a;
+    --color-terracotta: #a96f5b;
+    --color-terracotta-light: #f1e2dc;
+    --color-success-50: #ebf5ed;
+    --color-success-200: #c2dfc8;
+    --color-success-600: #39764d;
+    --color-warning-50: #fff4d9;
+    --color-warning-200: #efd091;
+  }
+
+  html,
+  body {
+    height: 100%;
+    background-color: var(--color-surface-muted);
+    color: var(--color-text);
+  }
+
+  #root {
+    height: 100%;
+  }
+
+  /* Step 8 is a long form; let the document scroll instead of a nested flex pane. */
+  html.bridge-export-step,
+  html.bridge-export-step body {
+    height: auto;
+    min-height: 100%;
+    overflow-y: auto;
+  }
+
+  html.bridge-export-step #root {
+    height: auto;
+    min-height: 100%;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    background-color: var(--color-primary-600);
+    color: white;
+    font-weight: 600;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    transition:
+      background-color 200ms,
+      box-shadow 200ms,
+      transform 200ms;
+  }
+
+  .btn-primary:hover {
+    background-color: var(--color-primary-700);
+    box-shadow: 0 4px 10px rgb(29 98 120 / 25%);
+  }
+
+  .btn-secondary {
+    background-color: var(--color-surface-subtle);
+    color: #334155;
+    font-weight: 600;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    transition:
+      background-color 200ms,
+      border-color 200ms;
+    border: 1px solid var(--color-border);
+  }
+
+  .btn-secondary:hover {
+    background-color: #dfd4c2;
+    border-color: #c9bba5;
+  }
+
+  .btn-danger {
+    background-color: #dc2626;
+    color: white;
+    font-weight: 600;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    transition: background-color 200ms;
+  }
+
+  .btn-danger:hover {
+    background-color: #b91c1c;
+  }
+
+  .btn-primary:focus-visible,
+  .btn-secondary:focus-visible,
+  .btn-danger:focus-visible {
+    outline: 2px solid var(--color-primary-400);
+    outline-offset: 2px;
+  }
+
+  .atelier-workbench {
+    background-color: var(--color-surface);
+    background-image:
+      linear-gradient(rgb(23 42 58 / 5%) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(23 42 58 / 5%) 1px, transparent 1px);
+    background-size: 1.5rem 1.5rem;
+    border-top: 3px solid var(--color-ink);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .atelier-dropzone {
+    background-color: rgb(237 247 250 / 78%);
+    border-color: var(--color-primary-400);
+  }
+
+  .atelier-dropzone:hover {
+    background-color: var(--color-primary-100);
+    border-color: var(--color-primary-600);
+  }
+}
